@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Viral Video Idea & Script Generator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 0.5px solid #ddd;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: #e8f0fe;
+      color: #1a56db;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title { font-size: 16px; font-weight: 500; }
+
+    label { font-size: 13px; color: #555; display: block; margin-bottom: 5px; }
+
+    textarea, select {
+      width: 100%;
+      font-size: 14px;
+      font-family: inherit;
+      border: 0.5px solid #ccc;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      color: #1a1a1a;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, select:focus { border-color: #1a56db; }
+    textarea { resize: vertical; }
+
+    .row { display: flex; gap: 12px; margin-top: 12px; }
+    .row > div { flex: 1; }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 0.5px solid #ccc;
+      background: #fff;
+      color: #1a1a1a;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button:hover { background: #f0f0f0; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      background: #1a1a1a;
+      color: #fff;
+      border-color: #1a1a1a;
+      font-weight: 500;
+    }
+
+    .btn-primary:hover { background: #333; }
+
+    .idea-card {
+      background: #f9f9f7;
+      border: 0.5px solid #ddd;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .idea-card:hover { border-color: #999; }
+    .idea-card.selected { border: 1.5px solid #1a56db; background: #f0f5ff; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .badge-viral { background: #dcfce7; color: #166534; }
+    .badge-educational { background: #dbeafe; color: #1e40af; }
+    .badge-story { background: #fef9c3; color: #854d0e; }
+
+    .idea-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .idea-hook { font-size: 13px; color: #555; }
+    .idea-why { font-size: 11px; color: #999; margin-top: 5px; }
+
+    .script-box {
+      background: #f9f9f7;
+      border: 0.5px solid #ddd;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      color: #1a1a1a;
+      min-height: 100px;
+    }
+
+    .script-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .script-actions button { font-size: 12px; padding: 5px 12px; }
+
+    .error-box {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 0.5px solid #fca5a5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .loading-text { font-size: 13px; color: #888; font-style: italic; }
+
+    .hidden { display: none; }
+
+    @media (max-width: 500px) {
+      .row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Viral Video Idea & Script Generator</h1>
+    <p class="subtitle">Powered by Claude AI — Generate ideas and scripts for your content</p>
+
+    <div class="card">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <span class="step-title">Your niche</span>
+      </div>
+      <label>Describe your niche or topic area</label>
+      <textarea id="niche-input" rows="2" placeholder="e.g. premium Indian chai brand, tea business, healthy beverages..."></textarea>
+      <div class="row">
+        <div>
+          <label>Platform</label>
+          <select id="platform">
+            <option value="YouTube Shorts">YouTube Shorts</option>
+            <option value="Instagram Reels">Instagram Reels</option>
+            <option value="YouTube long-form">YouTube (long-form)</option>
+          </select>
+        </div>
+        <div>
+          <label>Tone</label>
+          <select id="tone">
+            <option value="informative and engaging">Informative</option>
+            <option value="entertaining and funny">Entertaining</option>
+            <option value="inspirational">Inspirational</option>
+            <option value="storytelling">Story-driven</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" id="ideas-btn" onclick="generateIdeas()">Generate viral ideas</button>
+      <div id="err-box" class="error-box hidden"></div>
+    </div>
+
+    <div class="card hidden" id="ideas-section">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <span class="step-title">Pick an idea</span>
+      </div>
+      <div id="ideas-container"></div>
+    </div>
+
+    <div class="card hidden" id="script-section">
+      <div class="step-header">
+        <div class="step-num">3</div>
+        <span class="step-title">Generated script</span>
+      </div>
+      <div id="script-container" class="script-box"></div>
+      <div class="script-actions">
+        <button onclick="copyScript()">Copy script</button>
+        <button onclick="generateScript(selectedIdea)">Regenerate</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedIdea = null;
+    let currentScript = '';
+
+    function showError(msg) {
+      const box = document.getElementById('err-box');
+      box.textContent = 'Error: ' + msg;
+      box.classList.remove('hidden');
+    }
+
+    function clearError() {
+      const box = document.getElementById('err-box');
+      box.textContent = '';
+      box.classList.add('hidden');
+    }
+
+    async function callAPI(system, prompt) {
+      const resp = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ system, prompt })
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Server error');
+      return data.text;
+    }
+
+    async function generateIdeas() {
+      const niche = document.getElementById('niche-input').value.trim();
+      if (!niche) { showError('Please enter your niche first.'); return; }
+      clearError();
+
+      const platform = document.getElementById('platform').value;
+      const tone = document.getElementById('tone').value;
+      const btn = document.getElementById('ideas-btn');
+      btn.disabled = true; btn.textContent = 'Generating...';
+
+      const section = document.getElementById('ideas-section');
+      const container = document.getElementById('ideas-container');
+      section.classList.remove('hidden');
+      container.innerHTML = '<p class="loading-text">Finding viral angles for your niche...</p>';
+
+      const system = `You are a viral content strategist. Return ONLY a valid JSON array — no markdown, no backticks, no preamble. Exactly 4 objects. Each must have: "title" (catchy video title, max 10 words), "hook" (opening line, max 20 words), "type" (one of: viral, educational, story), "why" (why this will perform well, max 12 words).`;
+      const prompt = `Niche: ${niche}\nPlatform: ${platform}\nTone: ${tone}\nGenerate 4 video ideas that could go viral.`;
+
+      try {
+        const raw = await callAPI(system, prompt);
+        const clean = raw.replace(/```json|```/g, '').trim();
+        const ideas = JSON.parse(clean);
+        renderIdeas(ideas);
+      } catch(e) {
+        showError(e.message);
+        section.classList.add('hidden');
+      }
+
+      btn.disabled = false; btn.textContent = 'Generate viral ideas';
+    }
+
+    function renderIdeas(ideas) {
+      const container = document.getElementById('ideas-container');
+      container.innerHTML = '';
+      ideas.forEach((idea) => {
+        const typeMap = { viral: ['badge-viral','Viral'], educational: ['badge-educational','Educational'], story: ['badge-story','Story'] };
+        const [badgeClass, badgeLabel] = typeMap[idea.type] || ['badge-viral','Viral'];
+        const div = document.createElement('div');
+        div.className = 'idea-card';
+        div.innerHTML = `
+          <span class="badge ${badgeClass}">${badgeLabel}</span>
+          <div class="idea-title">${idea.title}</div>
+          <div class="idea-hook">"${idea.hook}"</div>
+          <div class="idea-why">${idea.why}</div>
+        `;
+        div.onclick = () => selectIdea(div, idea);
+        container.appendChild(div);
+      });
+    }
+
+    function selectIdea(el, idea) {
+      document.querySelectorAll('.idea-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedIdea = idea;
+      generateScript(idea);
+    }
+
+    async function generateScript(idea) {
+      if (!idea) return;
+      const platform = document.getElementById('platform').value;
+      const tone = document.getElementById('tone').value;
+      const niche = document.getElementById('niche-input').value.trim();
+      const section = document.getElementById('script-section');
+      const container = document.getElementById('script-container');
+      section.classList.remove('hidden');
+      container.style.fontStyle = 'italic';
+      container.style.color = '#888';
+      container.textContent = 'Writing your script...';
+
+      const system = `You are an expert ${platform} scriptwriter. Write punchy, engaging scripts. Format as plain text with section labels like [HOOK], [MAIN CONTENT], [CTA]. No markdown.`;
+      const prompt = `Write a ${platform} script.\nTitle: ${idea.title}\nOpening hook: "${idea.hook}"\nNiche: ${niche}\nTone: ${tone}\nMake it concise, high-energy, with a strong call to action.`;
+
+      try {
+        const script = await callAPI(system, prompt);
+        currentScript = script;
+        container.textContent = script;
+        container.style.fontStyle = 'normal';
+        container.style.color = '#1a1a1a';
+      } catch(e) {
+        container.textContent = 'Script error: ' + e.message;
+        container.style.color = '#b91c1c';
+      }
+    }
+
+    function copyScript() {
+      if (!currentScript) return;
+      navigator.clipboard.writeText(currentScript).then(() => {
+        const btn = event.target;
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = orig, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
